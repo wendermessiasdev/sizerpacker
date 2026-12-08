@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <!-- Define codificação, escala móvel e o nome exibido na aba do navegador. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101411">
+  <meta name="description" content="Simule a separação de vídeos por tamanho, sem abrir o conteúdo dos arquivos.">
+  <title>SizePacker — simulação por tamanho</title>
+
+  <!-- Carrega os estilos mantidos no arquivo separado. -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <!-- Cabeçalho da ferramenta e indicação de que tudo roda no navegador. -->
+    <header class="topbar">
+      <div class="brand" aria-label="SizePacker">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>size<span class="brand-light">packer</span></span>
+      </div>
+      <span class="local-label"><span class="local-dot" aria-hidden="true"></span> Só no navegador</span>
+    </header>
+
+    <!-- Apresenta a simulação e declara que o conteúdo dos vídeos não é acessado. -->
+    <section class="hero" aria-labelledby="titulo-principal">
+      <p class="eyebrow">ORGANIZAÇÃO VISUAL POR TAMANHO</p>
+      <h1 id="titulo-principal">Veja seus arquivos<br><span>em perspectiva.</span></h1>
+      <p class="intro">Selecione seus vídeos para separá-los visualmente em três grupos, do mais pesado ao mais leve. Esta página não altera nenhum arquivo do seu computador.</p>
+      <div class="privacy">
+        <span class="privacy-icon" aria-hidden="true">◈</span>
+        <span><strong>Privacidade garantida:</strong> o programa consulta somente o nome e o tamanho em bytes informado pelo navegador. O conteúdo dos vídeos nunca é aberto, lido ou analisado.</span>
+      </div>
+    </section>
+
+    <!-- Controles de seleção: o navegador não envia arquivos para nenhum servidor. -->
+    <section class="panel" aria-labelledby="titulo-selecao">
+      <div class="section-top">
+        <div>
+          <p class="step">PASSO 01 · SELECIONE</p>
+          <h2 id="titulo-selecao">Escolha seus vídeos</h2>
+          <p class="subheading">Selecione um ou vários arquivos no seu computador.</p>
+        </div>
+        <span class="step-number" aria-hidden="true">01</span>
+      </div>
+
+      <div class="picker-row">
+        <input class="file-input" id="video-files" type="file" accept="video/*" multiple aria-describedby="selection-count">
+        <label class="pick-button" for="video-files"><span aria-hidden="true">＋</span> Selecionar vídeos</label>
+        <span class="selection-count" id="selection-count" aria-live="polite">Nenhum arquivo selecionado</span>
+      </div>
+
+      <!-- O aviso solicitado permanece visível mesmo antes da seleção dos arquivos. -->
+      <div class="warning" role="note">
+        <span class="warning-icon" aria-hidden="true">⚠</span>
+        <span>ESSA É APENAS UMA SIMULAÇÃO! VOCÊ MESMO DEVE CRIAR AS PASTAS NO SEU COMPUTADOR E REORGANIZAR OS ARQUIVOS MANUALMENTE!</span>
+      </div>
+
+      <!-- Os três cartões recebem somente nomes e tamanhos dos arquivos selecionados. -->
+      <div class="groups-heading">
+        <div>
+          <p class="step">PASSO 02 · CONFIRA A DISTRIBUIÇÃO</p>
+          <h2>Seus três grupos</h2>
+          <p class="subheading">A lista é ordenada do maior para o menor tamanho.</p>
+        </div>
+        <span class="sort-label">Tamanhos exibidos em MB · duas casas decimais</span>
+      </div>
+
+      <div class="groups" id="groups" aria-live="polite">
+        <section class="group-card red" aria-labelledby="grupo-1-titulo">
+          <header class="group-header">
+            <div class="group-title-wrap"><span class="group-dot" aria-hidden="true"></span><div><h3 class="group-title" id="grupo-1-titulo">Grupo 1</h3><p class="group-description">Os mais pesados</p></div></div>
+            <span class="group-count" id="grupo-1-contagem">0 arquivos</span>
+          </header>
+          <div class="file-list" id="grupo-1-lista"><p class="empty-group">Aguardando seleção de vídeos</p></div>
+        </section>
+
+        <section class="group-card yellow" aria-labelledby="grupo-2-titulo">
+          <header class="group-header">
+            <div class="group-title-wrap"><span class="group-dot" aria-hidden="true"></span><div><h3 class="group-title" id="grupo-2-titulo">Grupo 2</h3><p class="group-description">Os intermediários</p></div></div>
+            <span class="group-count" id="grupo-2-contagem">0 arquivos</span>
+          </header>
+          <div class="file-list" id="grupo-2-lista"><p class="empty-group">Aguardando seleção de vídeos</p></div>
+        </section>
+
+        <section class="group-card green" aria-labelledby="grupo-3-titulo">
+          <header class="group-header">
+            <div class="group-title-wrap"><span class="group-dot" aria-hidden="true"></span><div><h3 class="group-title" id="grupo-3-titulo">Grupo 3</h3><p class="group-description">Os mais leves</p></div></div>
+            <span class="group-count" id="grupo-3-contagem">0 arquivos</span>
+          </header>
+          <div class="file-list" id="grupo-3-lista"><p class="empty-group">Aguardando seleção de vídeos</p></div>
+        </section>
+      </div>
+
+      <!-- Orienta quem ainda não escolheu arquivos. -->
+      <div class="empty-state" id="empty-state">
+        <strong>A distribuição aparecerá aqui</strong>
+        Escolha os vídeos acima para ver nome, tamanho e grupo de cada arquivo.
+      </div>
+    </section>
+
+    <!-- Assinatura e contatos no final da página. -->
+    <footer class="footer">
+      <img class="footer-signature" src="./assinatura-messias-dev.svg" alt="Messias.Dev">
+      <p class="footer-tagline">Código, proteção e confiança.</p>
+      <p class="footer-email"><a href="mailto:wendermessias.dev@gmail.com">wendermessias.dev@gmail.com</a></p>
+      <p class="footer-note"><strong>SizePacker</strong> · Simulação local no navegador · Nenhum arquivo é movido, salvo ou alterado.</p>
+    </footer>
+  </main>
+
+  <!-- Toda a lógica roda no navegador, sem backend e sem envio de arquivos. -->
+  <script src="script.js" defer></script>
+</body>
+</html>
