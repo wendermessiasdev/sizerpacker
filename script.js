@@ -81,3 +81,106 @@
       avisoVazio.hidden = true;
       exibirGrupos(arquivos);
     });
+
+/* Guarda somente os nomes escolhidos para a simulação; nunca lê o conteúdo dos arquivos. */
+let nomesParaRenomear = [];
+
+function obterExtensaoDoNome(nome) {
+  const ponto = nome.lastIndexOf(".");
+  return ponto > 0 && ponto < nome.length - 1 ? nome.slice(ponto) : "";
+}
+
+function exibirLinhaVaziaDaRenomeacao(mensagem) {
+  const linha = document.createElement("tr");
+  const celula = document.createElement("td");
+  celula.className = "rename-empty";
+  celula.colSpan = 2;
+  celula.textContent = mensagem;
+  linha.append(celula);
+  document.getElementById("rename-results").append(linha);
+}
+
+/* Atualiza a prévia usando exclusivamente o nome do arquivo e os campos do usuário. */
+function atualizarSimulacaoDeRenomeacao() {
+  const base = document.getElementById("rename-base").value.trim();
+  const campoDigitos = document.getElementById("rename-digits");
+  const quantidadeDigitos = Number(campoDigitos.value);
+  const total = nomesParaRenomear.length;
+  const contador = document.getElementById("rename-selection-count");
+  const resumo = document.getElementById("rename-result-count");
+  const resultados = document.getElementById("rename-results");
+
+  contador.textContent = total === 0
+    ? "Nenhum arquivo selecionado"
+    : `${total} ${total === 1 ? "arquivo selecionado" : "arquivos selecionados"}`;
+  resultados.replaceChildren();
+
+  if (total === 0) {
+    resumo.textContent = "A extensão original será mantida na simulação.";
+    exibirLinhaVaziaDaRenomeacao("Selecione arquivos e informe um nome base para gerar a prévia.");
+    return;
+  }
+
+  if (!base) {
+    resumo.textContent = `${total} ${total === 1 ? "arquivo selecionado" : "arquivos selecionados"}. Digite um nome base para gerar a prévia.`;
+    exibirLinhaVaziaDaRenomeacao("Digite o nome base para visualizar os novos nomes.");
+    return;
+  }
+
+  if (!Number.isInteger(quantidadeDigitos) || quantidadeDigitos < 1 || quantidadeDigitos > 12) {
+    resumo.textContent = "Escolha de 1 a 12 dígitos para a numeração.";
+    exibirLinhaVaziaDaRenomeacao("Informe uma quantidade válida de dígitos.");
+    return;
+  }
+
+  nomesParaRenomear.forEach((nomeAntigo, indice) => {
+    const extensao = obterExtensaoDoNome(nomeAntigo);
+    const numero = String(indice + 1).padStart(quantidadeDigitos, "0");
+    const nomeNovo = `${base} ${numero}${extensao}`;
+    const linha = document.createElement("tr");
+    const celulaAntiga = document.createElement("td");
+    const celulaNova = document.createElement("td");
+
+    celulaAntiga.textContent = nomeAntigo;
+    celulaNova.textContent = nomeNovo;
+    linha.append(celulaAntiga, celulaNova);
+    resultados.append(linha);
+  });
+
+  resumo.textContent = `${total} ${total === 1 ? "nome simulado" : "nomes simulados"}. A extensão original será mantida.`;
+}
+
+/* As abas alternam os painéis sem recarregar a página. */
+const botoesDasAbas = Array.from(document.querySelectorAll('[role="tab"]'));
+
+function ativarAba(botao, moverFoco = false) {
+  botoesDasAbas.forEach((aba) => {
+    const selecionada = aba === botao;
+    aba.setAttribute("aria-selected", String(selecionada));
+    aba.tabIndex = selecionada ? 0 : -1;
+    document.getElementById(aba.getAttribute("aria-controls")).hidden = !selecionada;
+  });
+  if (moverFoco) botao.focus();
+}
+
+botoesDasAbas.forEach((aba) => {
+  aba.addEventListener("click", () => ativarAba(aba));
+});
+
+document.querySelector('[role="tablist"]').addEventListener("keydown", (evento) => {
+  const indiceAtual = botoesDasAbas.indexOf(document.activeElement);
+  if (evento.key !== "ArrowRight" && evento.key !== "ArrowLeft") return;
+  evento.preventDefault();
+  const direcao = evento.key === "ArrowRight" ? 1 : -1;
+  const proximoIndice = (indiceAtual + direcao + botoesDasAbas.length) % botoesDasAbas.length;
+  ativarAba(botoesDasAbas[proximoIndice], true);
+});
+
+/* A seleção da segunda aba consulta somente File.name e mantém a extensão original. */
+document.getElementById("rename-files").addEventListener("change", (evento) => {
+  nomesParaRenomear = Array.from(evento.target.files || []).map((arquivo) => arquivo.name);
+  atualizarSimulacaoDeRenomeacao();
+});
+document.getElementById("rename-base").addEventListener("input", atualizarSimulacaoDeRenomeacao);
+document.getElementById("rename-digits").addEventListener("input", atualizarSimulacaoDeRenomeacao);
+atualizarSimulacaoDeRenomeacao();
